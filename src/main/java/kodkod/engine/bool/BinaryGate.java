@@ -62,11 +62,12 @@ final class BinaryGate extends MultiGate {
 		if (f==label()) return 1;
 		else if (this.op != op || k < 2 || f>label() || -f>label()) return -1;
 		else {
-			final int l = low.contains(op, f, k-1);
-			if (l > 0) return l;
+			final int level = low.contains(op, f, k-1);
+			if (level > 0) return level;
 			else {
-				final int h = high.contains(op, f, k - l);
-				return h > 0 ? h - l : h + l;
+				// level records budget used (as a negative amount), not remaining budget.
+				final int h = high.contains(op, f, k + level);
+				return h > 0 ? h - level : h + level;
 			}
 		}
 	}

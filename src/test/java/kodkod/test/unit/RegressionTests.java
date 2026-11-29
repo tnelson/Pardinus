@@ -57,6 +57,43 @@ import kodkod.util.nodes.Nodes;
 public class RegressionTests  {
 	private final Solver solver = new Solver();
 	
+	/**
+	 * Test: a very large OR-gate chain must translate on a small stack. 
+	 * See, e.g., Bool2CNFTranslator's `pendingFormulas` field.
+	 */
+	@Test
+	public final void testDeepOneChain() throws InterruptedException {
+		final int size = 256;
+		final List<String> atoms = new ArrayList<String>(size);
+		for (int i = 0; i < size; i++) atoms.add("a" + i);
+		final Universe u = new Universe(atoms);
+		final Relation r = Relation.binary("r");
+		final Bounds b = new Bounds(u);
+		b.bound(r, u.factory().allOf(2));
+
+		// Disable symmetry breaking, or it might dominate the runtime. 
+		final Solver chainSolver = new Solver();
+		chainSolver.options().setSymmetryBreaking(0);
+
+		final Solution[] solution = new Solution[1];
+		final Throwable[] failure = new Throwable[1];
+		final Thread smallStack = new Thread(null, new Runnable() {
+			public void run() {
+				try {
+					solution[0] = chainSolver.solve(r.one(), b);
+				} catch (Throwable t) {
+					failure[0] = t;
+				}
+			}
+		}, "small-stack", 512 * 1024);
+		smallStack.start();
+		smallStack.join();
+
+		if (failure[0] != null) throw new AssertionError(failure[0]);
+		assertNotNull(solution[0].instance());
+		assertEquals(1, solution[0].instance().tuples(r).size());
+	}
+	
 	@Test
 	public final void testAleks_03102013() {
         final int NUM = 100;

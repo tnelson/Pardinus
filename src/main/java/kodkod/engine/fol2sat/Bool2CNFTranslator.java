@@ -22,6 +22,9 @@
 package kodkod.engine.fol2sat;
 
 import static kodkod.engine.bool.Operator.AND;
+
+import java.util.ArrayDeque;
+
 import kodkod.engine.bool.BooleanConstant;
 import kodkod.engine.bool.BooleanFactory;
 import kodkod.engine.bool.BooleanFormula;
@@ -324,6 +327,10 @@ abstract class Bool2CNFTranslator implements BooleanVisitor<int[], Object> {
 		 */
 		private final int[] polarity;
 		private final Integer[] ints = { Integer.valueOf(3), Integer.valueOf(1), Integer.valueOf(2) };
+		
+		// Circuits may get too deep for recursion. Use a work stack instead. 
+		private final ArrayDeque<BooleanFormula> pendingFormulas = new ArrayDeque<BooleanFormula>();
+		private final ArrayDeque<Integer> pendingPolarities = new ArrayDeque<Integer>();
 
 		/**
 		 * Creates a new pdetector detector and applies it to the given circuit.
@@ -343,8 +350,17 @@ abstract class Bool2CNFTranslator implements BooleanVisitor<int[], Object> {
 		 * @return this
 		 */
 		PolarityDetector apply(BooleanFormula root) {
-			root.accept(this, ints[1]);
+			push(root, ints[1]);
+			while (!pendingFormulas.isEmpty()) {
+				pendingFormulas.pop().accept(this, pendingPolarities.pop());
+			}
 			return this;
+		}
+
+		// Queue a visit (rather than a recursive call to visit)
+		private void push(BooleanFormula formula, Integer polarity) {
+			pendingFormulas.push(formula);
+			pendingPolarities.push(polarity);
 		}
 
 		/**
@@ -384,7 +400,7 @@ abstract class Bool2CNFTranslator implements BooleanVisitor<int[], Object> {
 		public Object visit(MultiGate multigate, Integer arg) {
 			if (!visited(multigate, arg)) {
 				for(BooleanFormula input : multigate) {
-					input.accept(this, arg);
+					push(input, arg);
 				}
 			}
 			return null;
@@ -393,15 +409,16 @@ abstract class Bool2CNFTranslator implements BooleanVisitor<int[], Object> {
 		public Object visit(ITEGate ite, Integer arg) {
 			if (!visited(ite, arg)) {
 				// the condition occurs both positively and negative in an ITE gate
-				ite.input(0).accept(this, ints[0]);
-				ite.input(1).accept(this, arg);
-				ite.input(2).accept(this, arg);
+				push(ite.input(0), ints[0]);
+				push(ite.input(1), arg);
+				push(ite.input(2), arg);
 			}
 			return null;
 		}
 
 		public Object visit(NotGate negation, Integer arg) {
-			return negation.input(0).accept(this, ints[3-arg]);
+			push(negation.input(0), ints[3-arg]);
+			return null;
 		}
 
 		public Object visit(BooleanVariable variable, Integer arg) {
