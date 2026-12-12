@@ -94,7 +94,7 @@ abstract class Skolemizer extends AbstractReplacer {
 	 * @throws UnsupportedOperationException  bounds is unmodifiable
 	 */
 	static AnnotatedNode<Formula> skolemize(final AnnotatedNode<Formula> annotated, Bounds bounds, Options options) {
-		if (options.logTranslation()>0) {
+		if (options.logTranslation()>0 || options.translationProfile()!=null) {
 			final Map<Node,Node> source = new IdentityHashMap<Node,Node>();
 			final Skolemizer r = new Skolemizer(annotated, bounds, options) {
 				protected Formula source(Formula f, Node n) {

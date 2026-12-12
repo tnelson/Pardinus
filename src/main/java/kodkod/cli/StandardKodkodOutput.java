@@ -31,6 +31,7 @@ import kodkod.ast.Relation;
 import kodkod.engine.Proof;
 import kodkod.engine.Solution;
 import kodkod.engine.Statistics;
+import kodkod.engine.fol2sat.TranslationProfile;
 import kodkod.engine.ucore.HybridStrategy;
 import kodkod.engine.ucore.RCEStrategy;
 import kodkod.instance.Instance;
@@ -320,9 +321,32 @@ public final class StandardKodkodOutput implements KodkodOutput {
 			writeStat("fol2bool-cache-peak-entries", stats.fol2boolCachePeakEntries(), str);
 			writeStat("fol2bool-cache-largest-record", stats.fol2boolCacheLargestRecord(), str);
 			writeStat("fol2bool-cache-resets", stats.fol2boolCacheResets(), str);
+			
+			// Report profiling information for translations made since the last report.
+			final TranslationProfile profile = problem.options().translationProfile();
+			if (profile != null && !profile.isEmpty()) {
+				writeProfile(problem, profile, str);
+				profile.clear(); 
+			}
 
 			str.append(")");
 		}
+	}
+
+	/**
+	 * Write profiling data s-expression. 
+	 * SBP and OTHER clauses must not be double-counted (e.g., by crediting them to a problem formula).
+	 */
+	private void writeProfile(KodkodProblem problem, TranslationProfile profile, StringBuilder str) {
+		str.append(String.format(" (profile-other %d %d %d)", profile.translations, profile.sbpClauses, profile.otherClauses));
+		str.append(" (profile");
+		final Map<Node, KodkodProblem.ParentIndex> parents = problem.parentsByNode();
+		for (TranslationProfile.Entry e : profile.entries()) {
+			final String path = problem.profilePath(e.node, parents);
+			str.append(String.format(" (%d %d \"%s\" %d %d)", e.id, e.parent == null ? -1 : e.parent.id,
+					path == null ? "" : "f:" + path, e.nanos, e.clauses));
+		}
+		str.append(")");
 	}
 
 	/**

@@ -113,6 +113,31 @@ abstract class FOL2BoolTranslator implements ReturnVisitor<BooleanMatrix, Boolea
 		return (T) annotated.node().accept(translator);
 	}
 
+	// As above, but reporting each formula's entry and exit to a profiling recorder, if present
+	@SuppressWarnings("unchecked")
+	static final <T> T translate(AnnotatedNode<? extends Node> annotated, LeafInterpreter interpreter, Translation.CacheStats stats, int recordLimit, final TranslationProfile.Recorder recorder) {
+		if (recorder == null) return translate(annotated, interpreter, stats, recordLimit);
+		final FOL2BoolCache cache = new FOL2BoolCache(annotated, interpreter.factory().noOverflow(), stats, recordLimit);
+		final FOL2BoolTranslator translator = new FOL2BoolTranslator(cache, interpreter) {
+			<V> V lookup(Node node) {
+				final V ret = super.lookup(node);
+				recorder.enter(node, ret != null);
+				return ret;
+			}
+			<V> V cache(Node node, V translation) {
+				recorder.exit(node);
+				return super.cache(node, translation);
+			}
+			BooleanValue cache(Formula formula, BooleanValue translation) {
+				recorder.exit(formula);
+				return super.cache(formula, translation);
+			}
+		};
+		final T ret = (T) annotated.node().accept(translator);
+		recorder.translated();
+		return ret;
+	}
+
 	static final <T> T translate(AnnotatedNode<? extends Node> annotated, LeafInterpreter interpreter) {
 		return translate(annotated, interpreter, new Translation.CacheStats(), Options.DEFAULT_FOL2BOOL_CACHE_RECORD_LIMIT);
 	}
@@ -252,7 +277,7 @@ abstract class FOL2BoolTranslator implements ReturnVisitor<BooleanMatrix, Boolea
 	 * Otherwise returns null.
 	 */
 	@SuppressWarnings("unchecked") 
-	final <T> T lookup(Node node) {
+	<T> T lookup(Node node) {
 		return (T) cache.lookup(node, env);
 	}
 
@@ -261,7 +286,7 @@ abstract class FOL2BoolTranslator implements ReturnVisitor<BooleanMatrix, Boolea
 	 * @return translation
 	 * @ensures the translation may be cached
 	 */
-	final <T> T cache(Node node, T translation) {
+	<T> T cache(Node node, T translation) { 
 		return cache.cache(node, translation, env);
 	}
 

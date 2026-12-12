@@ -33,6 +33,7 @@ import kodkod.engine.*;
 import kodkod.engine.config.ExtendedOptions;
 import kodkod.engine.config.Options;
 import kodkod.engine.fol2sat.Translation;
+import kodkod.engine.fol2sat.TranslationProfile;
 import kodkod.engine.satlab.SATFactory;
 import kodkod.engine.satlab.TargetSATSolver;
 import kodkod.engine.ucore.RCEStrategy;
@@ -506,6 +507,36 @@ public abstract class KodkodProblem {
 			throw new ActionException(ex.getMessage(), ex); // wrap
 		}
 		return true;
+	}
+
+	/** Activate/deactivate translation profiling statistics */
+	boolean setProfile(boolean on) {
+		if (!on) options.setTranslationProfile(null);
+		else if (options.translationProfile() == null) options.setTranslationProfile(new TranslationProfile());
+		return true;
+	}
+
+	/** Each logged node's parent and index. */
+	Map<Node, ParentIndex> parentsByNode() {
+		final Map<Node, ParentIndex> parents = new IdentityHashMap<Node, ParentIndex>();
+		for (Map.Entry<List<Node>, ParentIndex> e : parentIndexes.entrySet())
+			parents.put(e.getKey().get(0), e.getValue());
+		return parents;
+	}
+
+	/** Generate path-string from top-level formula to the given node. */
+	@SuppressWarnings("unchecked")
+	String profilePath(Node n, Map<Node, ParentIndex> parents) {
+		final StringDefs<Formula> defs = (StringDefs<Formula>) env().defs('f');
+		String suffix = "";
+		for (int depth = 0; depth < 10000; depth++) {
+			if (n instanceof Formula && defs.canReverse((Formula) n)) return defs.reverse((Formula) n) + suffix;
+			final ParentIndex pi = parents.get(n);
+			if (pi == null || pi.parent.get(0) == n) return null; // no parent, or own parent
+			suffix = "," + pi.index + suffix;
+			n = pi.parent.get(0);
+		}
+		return null;
 	}
 
 	boolean setSkolemDepth(int sd) {

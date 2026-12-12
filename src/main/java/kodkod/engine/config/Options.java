@@ -24,6 +24,7 @@ package kodkod.engine.config;
 
 //import kodkod.engine.bddlab.BDDSolverFactory;
 import kodkod.engine.config.Options.SolverType;
+import kodkod.engine.fol2sat.TranslationProfile;
 import kodkod.engine.satlab.SATFactory;
 import kodkod.util.ints.IntRange;
 import kodkod.util.ints.Ints;
@@ -67,6 +68,7 @@ public class Options implements Cloneable, BoundedOptions {
 	// (One will be used per grounding of the node's free variables.)
 	public static final int DEFAULT_FOL2BOOL_CACHE_RECORD_LIMIT = 16_384;
 	private int fol2boolCacheRecordLimit = DEFAULT_FOL2BOOL_CACHE_RECORD_LIMIT;
+	private TranslationProfile translationProfile = null; // null = no translation profiling
 	private int logTranslation = 0;
 	private int coreGranularity = 0;
 
@@ -138,6 +140,7 @@ public class Options implements Cloneable, BoundedOptions {
 		this.setLogTranslation(options.logTranslation());
 		this.setCoreGranularity(options.coreGranularity());		
 		this.setFol2boolCacheRecordLimit(options.fol2boolCacheRecordLimit());
+		this.setTranslationProfile(options.translationProfile());
 	}
 	
 //	/**
@@ -348,6 +351,22 @@ public class Options implements Cloneable, BoundedOptions {
 		checkRange(limit, 1, Integer.MAX_VALUE);
 		this.fol2boolCacheRecordLimit = limit;
 	}
+
+	/**
+	 * Returns the profiling information for translations made with this Options object, if any.
+	 * @return this.translationProfile
+	 */
+	public TranslationProfile translationProfile() {
+		return translationProfile;
+	}
+
+	/**
+	 * Sets (or resets) profile counter; null deactivates profiling. 
+	 * @ensures this.translationProfile' = profile
+	 */
+	public void setTranslationProfile(TranslationProfile profile) {
+		this.translationProfile = profile;
+	}
 	
 	/**
 	 * {@inheritDoc}
@@ -407,6 +426,7 @@ public class Options implements Cloneable, BoundedOptions {
 		c.setCoreGranularity(coreGranularity);
 		c.setNoOverflow(noOverflow); // [AM]
 		c.setFol2boolCacheRecordLimit(fol2boolCacheRecordLimit);
+		c.setTranslationProfile(translationProfile);
 		return c;
 	}
 	

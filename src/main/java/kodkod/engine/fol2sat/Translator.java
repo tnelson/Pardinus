@@ -617,13 +617,19 @@ public final class Translator {
 			circuit.add(breaker.generateSBP(interpreter, options));
 			return toCNF((BooleanFormula)factory.accumulate(circuit), interpreter, log);
 		} else {
-			final BooleanValue circuit = (BooleanValue)FOL2BoolTranslator.translate(annotated, interpreter, cacheStats, options.fol2boolCacheRecordLimit());
+			final TranslationProfile profile = options.translationProfile();
+			final TranslationProfile.Recorder recorder = profile==null ? null : profile.recorder(annotated, factory);
+
+			final BooleanValue circuit = (BooleanValue)FOL2BoolTranslator.translate(annotated, interpreter, cacheStats, options.fol2boolCacheRecordLimit(), recorder);
 			BooleanValue sbp = breaker.generateSBP(interpreter, options); // [HASLab] for Electrod we need symmetries even when trivial
 			if (circuit.op()==Operator.CONST) { 
 				options.reporter().debug("trivial boolean circuit: "+circuit);
+				if (recorder != null) recorder.finish(circuit, factory.maxVariable());
 				return trivial((BooleanConstant)circuit, null, bounds.relations());
 			} 
-			return toCNF((BooleanFormula)factory.and(circuit, sbp), interpreter, null);
+			final BooleanValue whole = factory.and(circuit, sbp);
+			if (recorder != null) recorder.finish(whole, factory.maxVariable());
+			return toCNF((BooleanFormula)whole, interpreter, null);
 		}
 	}
 	

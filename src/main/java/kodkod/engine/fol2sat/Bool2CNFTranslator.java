@@ -316,7 +316,7 @@ abstract class Bool2CNFTranslator implements BooleanVisitor<int[], Object> {
 	 * Helper visitor that detects polarity of subformulas.
 	 * @specfield root: BooleanFormula // the root of the DAG for whose components we are storing pdetector information
 	 */
-	private static final class PolarityDetector implements BooleanVisitor<Object, Integer> {
+	static final class PolarityDetector implements BooleanVisitor<Object, Integer> {
 		final int offset;
 		/**
 		 * @invariant all i : [0..polarity.length) | 

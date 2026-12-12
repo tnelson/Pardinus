@@ -67,6 +67,7 @@ import kodkod.ast.RelationPredicate.Function;
 import kodkod.ast.visitor.AbstractDetector;
 import kodkod.ast.visitor.ReturnVisitor;
 import kodkod.engine.config.Options;
+import kodkod.engine.fol2sat.TranslationProfile;
 import kodkod.instance.PardinusBounds;
 import kodkod.instance.Tuple;
 
@@ -122,6 +123,7 @@ public class TemporalTranslator {
 	public final int past_depth;
 	/** Map logging the translation of temporal formulas, from resulting formula to original one. **/
 	public final Map<Formula,Formula> tempTransLog = new HashMap<Formula,Formula>();
+	private final TranslationProfile profile; 
 	
 	/**
 	 * Constructs a new temporal translator to expand temporal formulas and variable
@@ -152,6 +154,7 @@ public class TemporalTranslator {
 		
 		this.formula = formula;
 		this.bounds = bounds;
+		this.profile = options.translationProfile();
 		this.past_depth = countHeight(formula);
 	}
 
@@ -188,7 +191,9 @@ public class TemporalTranslator {
 	 */
 	public Formula translate() {
 		tempTransLog.clear();
-		return LTL2FOLTranslator.translate(formula, 0, past_depth > 1, tempTransLog);
+		final Formula result = LTL2FOLTranslator.translate(formula, 0, past_depth > 1, tempTransLog);
+		if (profile != null) profile.addSources(tempTransLog);
+		return result;
 	}
 
 	/**
