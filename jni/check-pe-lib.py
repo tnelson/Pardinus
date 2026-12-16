@@ -21,6 +21,7 @@ EXPECTED_MIN_JNI = {
     "glucose.dll": 6,
     "lingeling.dll": 6,
     "minisatprover.dll": 7,
+    "cadical.dll": 8,
 }
 
 

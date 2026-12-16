@@ -379,6 +379,7 @@ public class KodkodParser extends BaseParser<Object> {
 		return FirstOf(Sequence(Keyword("MiniSatProver"), push(SATFactory.MiniSatProver)),
 				Sequence(Keyword("MiniSat"), push(SATFactory.MiniSat)),
 				Sequence(Keyword("Glucose"), push(SATFactory.Glucose)),
+				Sequence(Keyword("CaDiCaL"), push(SATFactory.CaDiCaL)),
 				Sequence(Keyword("Lingeling"), push(SATFactory.Lingeling)),
 				Sequence(Keyword("SAT4J"), push(SATFactory.DefaultSAT4J)),
 				Sequence(Keyword("TargetSATSolver"), push(SATFactory.PMaxSAT4J)),

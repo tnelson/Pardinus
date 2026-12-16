@@ -73,7 +73,7 @@ public abstract class SATFactory {
 		} catch (SATAbortedException e) {
 			throw new SATAbortedException("Solver " + factory + " aborted on a 1-variable test."
 					+ e.getMessage(), e);
-		} catch (RuntimeException|UnsatisfiedLinkError t) {
+		} catch (RuntimeException|LinkageError t) { 
 			throw new SATAbortedException("Solver " + factory + " is not available (" + t
 					+ "). Java library path was: " + System.getProperty("java.library.path"), t);
 		} finally {
@@ -162,6 +162,25 @@ public abstract class SATFactory {
 			return new Glucose();
 		}
 		public String toString() { return "Glucose"; }
+	};
+	
+	/** The factory that produces instances of the CaDiCaL solver.
+	 *  See: Pollitt, et al. in SAT26 */ 
+	public static final SATFactory CaDiCaL = new SATFactory() {
+		public SATSolver instance() {
+			final CaDiCaL s = new CaDiCaL();
+			s.setOption("phase", 0); // Follow CaDiCaLTarget and Glucose (see CaDiCaLTarget.java)
+			return s;
+		}
+		public String toString() { return "CaDiCaL"; }
+	};
+	
+	/** The factory that produces instances of the CaDiCaL solver,
+	 *  built for target-oriented model finding. */
+	public static final SATFactory CaDiCaLTarget = new SATFactory() {
+		public SATSolver instance() { return new CaDiCaLTarget(); }
+		public boolean maxsat() { return true; }
+		public String toString() { return "CaDiCaLTarget"; }
 	};
 	
 	/**

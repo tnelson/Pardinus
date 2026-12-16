@@ -39,6 +39,7 @@ EXPECTED_MIN_JNI = {
     "libglucose.dylib": 6,
     "liblingeling.dylib": 6,
     "libminisatprover.dylib": 7,
+    "libcadical.dylib": 8,
 }
 
 

@@ -26,6 +26,7 @@ lib_name_for() {
     minisatp) echo minisatprover ;;
     glucose) echo glucose ;;
     lingeling) echo lingeling ;;
+    cadical) echo cadical ;;
     *) die "unknown solver '$1'" ;;
   esac
 }
@@ -78,6 +79,11 @@ prepare_sources() {
       verify_sources "$solver" "$BUILD"
       unzip -q "$dir/lingeling-ayv-86bf266-140429.zip" 'code/*' -d "$dir"
       ;;
+    cadical)
+      rm -rf "$dir/cadical"
+      run_logged "$solver-clone" git clone -q https://github.com/arminbiere/cadical.git "$dir/cadical"
+      verify_sources "$solver" "$BUILD"
+      ;;
   esac
 }
 
@@ -105,6 +111,14 @@ compile_solver() {
       run_logged "$solver-build" "$TRIPLE-clang" "${common[@]}" -include lingeling-compat.h \
         -DNDBLSCR -DNLGLOG -DNDEBUG -DNCHKSOL -DNLGLPICOSAT -DNLGLDRUPLIG -DNLGLYALSAT -I. -o "$lib.dll" \
         kodkod_engine_satlab_Lingeling.c code/lglib.c
+      ;;
+    cadical)
+      # Add NUNLOCKED 
+      local defs=(-DNDEBUG -DNBUILD -DNUNLOCKED) srcs=()
+      while IFS= read -r f; do srcs+=("$f"); done < <(ls cadical/src/*.cpp | grep -v -e '/cadical\.cpp$' -e '/mobical\.cpp$')
+      run_logged "$solver-kitten" "$TRIPLE-clang" -c -O3 -w "${defs[@]}" -I./cadical/src -o kitten.o cadical/src/kitten.c
+      run_logged "$solver-build" "$TRIPLE-clang++" "${common[@]}" "${cxx[@]}" "${defs[@]}" -I. -I./cadical/src -o "$lib.dll" \
+        kodkod_engine_satlab_CaDiCaL.cpp "${srcs[@]}" kitten.o
       ;;
   esac
   [ -f "$lib.dll" ] || die "$solver: the compiler produced no $lib.dll"

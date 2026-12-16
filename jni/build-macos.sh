@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCK="$SCRIPT_DIR/sources.lock"
 . "$SCRIPT_DIR/lib-common.sh"
 
-ALL_SOLVERS="minisat minisatp glucose lingeling"
+ALL_SOLVERS="minisat minisatp glucose lingeling cadical"
 MIN_OS="${MIN_OS:-12.0}"
 ARCHS="x86_64 arm64"
 SOLVERS=""
@@ -20,8 +20,8 @@ Builds universal macOS JNI solver libraries natively (no Docker) into output/mac
 
   --min-os VERSION  oldest macOS the libraries must run on (default 12.0; ARM Macs need 11.0 or later).
   --archs LIST      comma separated CPUs to build and combine (default x86_64,arm64).
-  SOLVER ...        any of: minisat minisatp glucose lingeling   (minisatp builds libminisatprover)
-                    Default: all four.
+  SOLVER ...        any of: minisat minisatp glucose lingeling cadical   (minisatp builds libminisatprover)
+                    Default: all five.
   --install-to DIR  after a successful build, copy the libraries and MANIFEST.txt into DIR.
   --dry-run         print what would run, without running it (works on any OS).
 
@@ -64,6 +64,7 @@ lib_name_for() {
     minisatp) echo libminisatprover ;;
     glucose) echo libglucose ;;
     lingeling) echo liblingeling ;;
+    cadical) echo libcadical ;;
   esac
 }
 

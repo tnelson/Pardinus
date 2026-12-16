@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCK="$SCRIPT_DIR/sources.lock"
 BASE_IMAGE="${BASE_IMAGE:-ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11}"
-ALL_SOLVERS="minisat minisatp glucose lingeling"
+ALL_SOLVERS="minisat minisatp glucose lingeling cadical"
 
 . "$SCRIPT_DIR/lib-common.sh"
 
@@ -19,8 +19,8 @@ machine that runs Docker. Nothing needs to run on Windows to build.
   --arch ARCH       x86_64 (alias amd64), arm64 (alias aarch64), or all.
                     Default: all. This names the Windows CPU the libraries are for; it does not
                     have to match the CPU of the machine doing the build.
-  SOLVER ...        any of: minisat minisatp glucose lingeling   (minisatp builds minisatprover.dll)
-                    Default: all four.
+  SOLVER ...        any of: minisat minisatp glucose lingeling cadical   (minisatp builds minisatprover.dll)
+                    Default: all five.
   --install-to DIR  after a successful single-arch build, copy the libraries and MANIFEST.txt
                     into DIR (any directory you like; it is created if needed).
   --rebuild-image   rebuild the builder image from scratch (no cache).

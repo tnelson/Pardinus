@@ -22,6 +22,7 @@ EXPECTED_MIN_JNI = {
     "libglucose.so": 6,
     "liblingeling.so": 6,
     "libminisatprover.so": 7,
+    "libcadical.so": 8,
 }
 
 ALLOWED_NEEDED = re.compile(

@@ -4,7 +4,7 @@
 import os, shutil
 
 # Core SAT solvers to build by default (Linux x86_64 JNI libs)
-solvers = ['minisat', 'minisatp', 'glucose', 'lingeling', 'plingeling']
+solvers = ['minisat', 'minisatp', 'glucose', 'lingeling', 'plingeling', 'cadical']
 
 # Include electrod only when explicitly requested and when opam is available.
 if os.environ.get('WITH_ELECTROD', '0') == '1':

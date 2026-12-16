@@ -30,6 +30,7 @@ customSolver.temp
 /jni/output/
 .waf3-*/
 /jni/glucose/glucose-syrup/
+/jni/cadical/cadical/
 /jni/glucose/glucose-syrup.tgz
 /jni/lingeling/code/
 /jni/lingeling/lingeling-*.zip

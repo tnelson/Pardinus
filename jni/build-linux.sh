@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE_IMAGE="${BASE_IMAGE:-ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214}"
 GLIBC_MAX="${GLIBC_MAX:-2.31}"
-ALL_SOLVERS="minisat minisatp glucose lingeling"
+ALL_SOLVERS="minisat minisatp glucose lingeling cadical"
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -16,8 +16,8 @@ Usage: build-linux.sh [--arch ARCH] [--install-to DIR] [--rebuild-image] [--dry-
 
   --arch ARCH       x86_64 (alias amd64), aarch64 (alias arm64), or all.
                     Default: this machine's CPU.
-  SOLVER ...        any of: minisat minisatp glucose lingeling   (minisatp builds libminisatprover)
-                    Default: all four.
+  SOLVER ...        any of: minisat minisatp glucose lingeling cadical   (minisatp builds libminisatprover)
+                    Default: all five.
   --install-to DIR  after a successful single-arch build, copy the libraries and MANIFEST.txt
                     into DIR (any directory you like; it is created if needed).
   --rebuild-image   rebuild the builder image from scratch (no cache), e.g. to pick up newer

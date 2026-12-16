@@ -31,6 +31,7 @@ import kodkod.ast.Node;
 import kodkod.ast.Relation;
 import kodkod.engine.*;
 import kodkod.engine.config.ExtendedOptions;
+import kodkod.engine.config.TargetOptions;
 import kodkod.engine.config.Options;
 import kodkod.engine.fol2sat.Translation;
 import kodkod.engine.fol2sat.TranslationProfile;
@@ -577,6 +578,8 @@ public abstract class KodkodProblem {
 	 * @ensures this.options.solver' = solver Changed for Pardinus
 	 */
 	boolean setSolver(SATFactory solver) {
+		// For target-oriented problems, use the target-oriented factory for CaDiCaL.
+		if (solver == SATFactory.CaDiCaL && isTargetOriented()) solver = SATFactory.CaDiCaLTarget;
 		// Propagate the SATAbortedException if this check fails, so that Pardinus 
 		// reports it rather than ActionException, which the parser backtracks on.  
 		SATFactory.checkAvailable(solver);
@@ -1152,6 +1155,8 @@ public abstract class KodkodProblem {
 				switch (target_type) {
 					case "far_retarget":
 						flip_target = FLIP.yes;
+						// Tell the default targeter to move away from the previous instance.
+						options().setTargetMode(TargetOptions.TMode.FAR);
 						break; // default retargeting
 					case "close_retarget":
 						flip_target = FLIP.no;

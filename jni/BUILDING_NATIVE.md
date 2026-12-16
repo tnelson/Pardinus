@@ -11,13 +11,13 @@ Note that the MacOS instructions will work only from a Mac.**
   (run from the root of the Pardinus repository):
 
 ```bash
-# Each solver wscript should show a LINKFLAGS line (4 lines)
-grep -h "LINKFLAGS = " jni/{glucose,lingeling,minisat,minisatp}/wscript
+# Each solver wscript should show a LINKFLAGS line (5 lines)
+grep -h "LINKFLAGS = " jni/{glucose,lingeling,minisat,minisatp,cadical}/wscript
 ```
 
 ## Linux
 
-Builds `libminisat`, `libminisatprover`, `libglucose` and `liblingeling` via Docker.
+Builds `libminisat`, `libminisatprover`, `libglucose`, `liblingeling` and `libcadical` via Docker.
 
 
 ### Build and test
@@ -74,7 +74,7 @@ Note that running deletes *all* previously-built native solvers.
 
 ## Building for macOS
 
-Builds `libminisat.dylib`, `libminisatprover.dylib`, `libglucose.dylib` and `liblingeling.dylib`
+Builds `libminisat.dylib`, `libminisatprover.dylib`, `libglucose.dylib`, `liblingeling.dylib` and `libcadical.dylib`
 as universal binaries for both arm64 and x85_64. 
 
 Make sure you have the Xcode command line tools (`xcode-select --install`) and a full JDK installed.
@@ -95,7 +95,7 @@ By default, this only tests the part of the universal binary for _your Mac's CPU
 
 ## Building for Windows
 
-Builds `minisat.dll`, `minisatprover.dll`, `glucose.dll` and `lingeling.dll` for 64-bit Windows,
+Builds `minisat.dll`, `minisatprover.dll`, `glucose.dll`, `lingeling.dll` and `cadical.dll` for 64-bit Windows,
 for both Intel/AMD (`x86_64`) and ARM (`arm64`). 
 
 ```bash
