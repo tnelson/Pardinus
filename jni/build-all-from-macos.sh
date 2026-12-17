@@ -5,7 +5,7 @@
 # It requires Docker to be running (with x86_64 emulation), Xcode, JDK, Maven, Racket.
 
 # Step 1: cd to the jni folder inside Pardinus
-# ./build-all-macos.sh <forge repo location>
+# ./build-all-from-macos.sh <forge repo location>
 
 set -euo pipefail
 
@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/lib-common.sh"
 
 # Resolve paths to Forge, Pardinus, etc.
-FORGE="${1:?usage: build-all-macos.sh FORGE_DIR}"
+FORGE="${1:?usage: build-all-from-macos.sh FORGE_DIR}"
 [ -d "$FORGE/forge/pardinus-cli/jar/native" ] || die "$FORGE does not look like a Forge repo"
 FORGE="$(cd "$FORGE" && pwd)"
 JAR="$FORGE/forge/pardinus-cli/jar"
