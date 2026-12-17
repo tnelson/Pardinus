@@ -135,6 +135,10 @@ public final class StandardKodkodOutput implements KodkodOutput {
 						") (loop " +
 						((TemporalInstance)sol.instance()).loop + ")");
 			}
+			// Report back if the solve was trivially true, in case the caller wishes to take action. 
+			if (sol.outcome() == Solution.Outcome.TRIVIALLY_SATISFIABLE)
+				str.append(" (trivial true)");
+
 			str.append(")"); // end of metadata
 			str.append(")"); // end of sat
 			System.out.println(str);

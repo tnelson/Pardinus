@@ -128,8 +128,6 @@ public class ExtendedSolver extends AbstractKodkodSolver<PardinusBounds,Extended
 		public Solution next() {
 			if (!hasNext()) throw new NoSuchElementException();			
 			// TODO: [HASLab] trivial solutions not yet supported in TO
-			if (opt.targetoriented() && translation.trivial())
-				throw new RuntimeException("Trivial problems with targets not yet supported.");
 
 			try {
 				return translation.trivial() ? nextTrivialSolution() : nextNonTrivialSolution();
@@ -210,12 +208,18 @@ public class ExtendedSolver extends AbstractKodkodSolver<PardinusBounds,Extended
 		 * @return current solution
 		 */
 		private Solution nextTrivialSolution() {
-			if (opt.targetoriented())
-				throw new UnsupportedOperationException("Trivial target-oriented next not yet supported.");
-
 			final Translation.Whole transl = this.translation;
 			
-			final Solution sol = trivial(transl, translTime); // this also frees up solver resources, if unsat
+			Solution sol = trivial(transl, translTime); // this also frees up solver resources, if unsat
+			// A trivial problem is satisfied by all instances under the given bounds. If there is no target 
+			// given, anchor targeting in the first instance produced in the trivial problem. 
+			// In the trivial case, no retargeting will be done.
+			if (opt.targetoriented() && sol.instance() != null && transl.bounds() instanceof PardinusBounds) {
+				final Instance inst = sol.instance().clone();
+				for (Map.Entry<Relation, TupleSet> t : ((PardinusBounds) transl.bounds()).targets().entrySet())
+					inst.add(t.getKey(), t.getValue());
+				sol = Solution.triviallySatisfiable(sol.stats(), inst);
+			}
 			if (sol.instance()==null) {
 				translation = null; // unsat, no more solutions
 			} else {
@@ -237,11 +241,13 @@ public class ExtendedSolver extends AbstractKodkodSolver<PardinusBounds,Extended
 					final TupleSet lower = full_bounds.lowerBound(r); 
 					if (lower != full_bounds.upperBound(r)) { 
 						// r may change
-						if (bounds.lowerBound(r).isEmpty()) { 
+						// In target-oriented mode, exclude the instance given, not the lower bound. 
+						final TupleSet given = opt.targetoriented() && sol.instance().tuples(r) != null ? sol.instance().tuples(r) : bounds.lowerBound(r);
+						if (given.isEmpty()) { 
 							changes.add(r.some());
 						} else {
 							final Relation rmodel = Relation.nary(r.name()+"_"+trivial, r.arity());
-							newBounds.boundExactly(rmodel, bounds.lowerBound(r));	
+							newBounds.boundExactly(rmodel, given);	
 							changes.add(r.eq(rmodel).not());
 						}
 					} else {
