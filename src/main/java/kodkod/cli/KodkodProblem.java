@@ -1164,12 +1164,25 @@ public abstract class KodkodProblem {
 
 					case "far":
 						flip_target = FLIP.yes;
+						// Untargeted runs will move _away_ from first instance. 
+						options().setTargetMode(TargetOptions.TMode.FAR);
 						// NOTE NO BREAK -- fall through
 					case "close":
 						// Fix so that Pardinus doesn't move target around.
+						// If no target is given, target the first generated instance, over all primary vars. 
 						options().setRetargeter(new Retargeter() {
+							boolean firstInstance = true;
+
 							@Override
 							public void retarget(Translation transl) {
+								if (firstInstance && transl.bounds() instanceof PardinusBounds
+										&& ((PardinusBounds) transl.bounds()).targets().isEmpty()) {
+									TargetSATSolver tcnf = (TargetSATSolver) transl.cnf();
+									boolean far = options().targetMode() == TargetOptions.TMode.FAR;
+									for (int i = 1; i <= transl.numPrimaryVariables(); i++)
+										tcnf.addTarget(tcnf.valueOf(i) != far ? i : -i);
+								}
+								firstInstance = false;
 							}
 						});
 						break;

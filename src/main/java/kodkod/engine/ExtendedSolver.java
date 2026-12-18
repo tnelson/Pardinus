@@ -237,12 +237,25 @@ public class ExtendedSolver extends AbstractKodkodSolver<PardinusBounds,Extended
 				if (bounds instanceof PardinusBounds && ((PardinusBounds) bounds).integrated)
 					full_bounds = ((PardinusBounds) bounds).amalgamated;
 				
+				// If no target has been given, or the default retargeter, the next solve will target this instance.
+				final boolean anchor = opt.targetoriented() && bounds instanceof PardinusBounds
+						&& (opt.retargeter() == null || ((PardinusBounds) bounds).targets().isEmpty());
+
 				for(Relation r : full_bounds.relations()) {
 					final TupleSet lower = full_bounds.lowerBound(r); 
 					if (lower != full_bounds.upperBound(r)) { 
 						// r may change
 						// In target-oriented mode, exclude the instance given, not the lower bound. 
 						final TupleSet given = opt.targetoriented() && sol.instance().tuples(r) != null ? sol.instance().tuples(r) : bounds.lowerBound(r);
+						if (anchor && newBounds.relations().contains(r)) {
+							TupleSet tgt = given.clone();
+							if (opt.targetMode() == TMode.FAR) {
+								tgt = bounds.upperBound(r).clone();
+								tgt.removeAll(given);
+								tgt.addAll(bounds.lowerBound(r));
+							}
+							((PardinusBounds) newBounds).setTarget(r, tgt);
+						}
 						if (given.isEmpty()) { 
 							changes.add(r.some());
 						} else {
